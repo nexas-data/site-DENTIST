@@ -3,12 +3,13 @@
 import { CaretDownIcon, EnvelopeIcon, FacebookLogoIcon, InstagramLogoIcon, ListIcon, PhoneIcon, ToothIcon, XIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState, type MouseEvent } from 'react';
-import { BRAND, CONTACT, NAV, SOCIAL } from '../lib/content';
+import { useContent } from '../lib/content';
 import { btn } from './ui';
 
 export function Logo({ href = "#acasa" }: { href?: string }) {
+  const { BRAND } = useContent();
   return (
-    <a className="flex items-center" href={href} aria-label={`${BRAND} – acasă`}>
+    <a className="flex items-center" href={href} >
       <div className="flex items-center gap-2">
         <ToothIcon size={32} weight="fill" className="text-primary" aria-hidden />
         <div className="flex flex-col">
@@ -66,6 +67,7 @@ function MobileGroup({ label, items, onNavigate }: { label: string; items: { lab
 }
 
 export default function Header() {
+  const { CONTACT, NAV, SOCIAL } = useContent();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -93,18 +95,18 @@ export default function Header() {
       <div className="bg-primary">
         <div className="container mx-auto flex items-center justify-between px-4 py-2 text-sm">
           <div className="flex items-center gap-6">
-            <a className="flex items-center gap-2 text-white/80 transition-colors duration-fast hover:text-white" href={CONTACT.phoneHref} aria-label={`Telefon ${CONTACT.phoneDisplay}`}>
-              <PhoneIcon size={16} weight="fill" aria-hidden /><span className="hidden sm:inline">{CONTACT.phoneDisplay}</span>
+            <a className="flex items-center gap-2 text-white transition-colors duration-fast hover:underline" href={CONTACT.phoneHref} aria-label={`Telefon ${CONTACT.phoneDisplay}`}>
+              <PhoneIcon size={16} weight="fill" aria-hidden /><span>{CONTACT.phoneDisplay}</span>
             </a>
-            <a className="flex items-center gap-2 text-white/80 transition-colors duration-fast hover:text-white" href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}>
+            {CONTACT.email && <a className="flex items-center gap-2 text-white transition-colors duration-fast hover:underline" href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}>
               <EnvelopeIcon size={16} weight="fill" aria-hidden /><span className="hidden md:inline">{CONTACT.email}</span>
-            </a>
+            </a>}
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden text-white/80 lg:inline">{CONTACT.weekdayHours}</span>
+            <span className="hidden text-white lg:inline">{CONTACT.weekdayHours}</span>
             <div className="flex gap-3">
-              <a className="text-white/80 transition-colors duration-fast hover:text-white" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookLogoIcon size={20} weight="fill" aria-hidden /></a>
-              <a className="text-white/80 transition-colors duration-fast hover:text-white" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramLogoIcon size={20} weight="fill" aria-hidden /></a>
+              {SOCIAL.facebook && <a className="text-white transition-colors duration-fast hover:underline" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookLogoIcon size={20} weight="fill" aria-hidden /></a>}
+              {SOCIAL.instagram && <a className="text-white transition-colors duration-fast hover:underline" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramLogoIcon size={20} weight="fill" aria-hidden /></a>}
             </div>
           </div>
         </div>
@@ -120,7 +122,7 @@ export default function Header() {
           </ul>
           <div className="flex items-center gap-4">
             <a className={btn('dark', 'hidden md:inline-flex')} href="#programare">{NAV.cta}</a>
-            <button className="text-foreground lg:hidden" aria-label={open ? 'Închide meniul' : 'Deschide meniul'} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            <button className="flex h-11 w-11 items-center justify-center text-foreground lg:hidden" aria-label={open ? 'Închide meniul' : 'Deschide meniul'} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
               {open ? <XIcon size={24} aria-hidden /> : <ListIcon size={24} aria-hidden />}
             </button>
           </div>
