@@ -1,9 +1,7 @@
 'use client';
-import { useMotionPreference } from './useMotionPreference';
 
 import { ArrowRightIcon } from '@phosphor-icons/react';
-import { animate, useInView } from 'framer-motion';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 const base =
   'inline-flex items-center justify-center gap-4 rounded-full font-ui font-medium transition-all duration-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
@@ -32,27 +30,10 @@ export function ArrowButton({ href, children, variant = 'primary', className = '
 }
 
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`text-primary text-xs font-ui font-semibold uppercase tracking-wide ${className}`}>{children}</div>;
+  return <div className={`text-primary-dark text-xs font-ui font-semibold uppercase tracking-wide ${className}`}>{children}</div>;
 }
 
 export const H2 = 'text-4xl md:text-5xl lg:text-6xl font-heading leading-tight md:leading-tight lg:leading-tight tracking-tight text-foreground';
-
-/** Contor animat 0 → valoare când intră în viewport (cerut explicit pentru statistici). */
-export function Counter({ value, suffix = '', duration = 2.6 }: { value: number; suffix?: string; duration?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.8 });
-  const reduce = useMotionPreference();
-  const [n, setN] = useState(value);
-  const started = useRef(false);
-  useEffect(() => { if (!reduce && !started.current) setN(0); }, [reduce]);
-  useEffect(() => {
-    if (!inView || started.current || reduce) return;
-    started.current = true;
-    // creștere vizibilă: pornește ușor, urcă uniform și încetinește doar spre final
-    animate(0, value, { duration, delay: 0.2, ease: [0.45, 0.05, 0.25, 1], onUpdate: (v) => setN(Math.round(v)) });
-  }, [inView, value, reduce]);
-  return <span ref={ref} className="tabular-nums">{n}{suffix}</span>;
-}
 
 /** Marquee infinit (echivalent react-fast-marquee): două copii ale conținutului care se deplasează. */
 export function Marquee({ children, animation, pauseOnHover = false, gradient }: {
