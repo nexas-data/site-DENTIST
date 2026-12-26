@@ -7,5 +7,5 @@ p{margin:0 0 12px}ul{padding-left:22px;margin:0 0 12px}li{margin-bottom:8px}a{co
 main>nav a{display:inline-block;padding:10px 0;font-weight:600}
 .nota{background:#eef4fb;border-radius:10px;padding:14px 16px;margin-top:20px}
 footer{max-width:760px;margin:0 auto;padding:24px clamp(20px,5vw,56px) 48px;font-size:15px;overflow-wrap:anywhere}
-footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}footer nav a{padding:10px 0}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}footer a{display:inline-block;padding:10px 0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
