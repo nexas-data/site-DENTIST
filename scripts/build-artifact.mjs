@@ -5,6 +5,9 @@ import { basename, join } from 'node:path';
 import { build } from 'esbuild';
 import csp from './csp.cjs';
 
+// Adresa finală, doar pentru site-ul model (scripts/publica.ps1). La client o pune pregateste.cjs.
+const adresa = process.env.SITE_URL?.replace(/\/+$/, '');
+
 rmSync('artifact', { recursive: true, force: true });
 cpSync('out', 'artifact', { recursive: true });
 // rămân doar paginile și fișierele din public/; din Next.js luăm stilurile și fonturile
@@ -38,6 +41,10 @@ for (const f of readdirSync('artifact').filter((f) => f.endsWith('.html'))) {
       .replace('</head>', () => `<script src="./assets/js/${script}" defer></script></head>`);
     cap += `<link rel="preload" href="./assets/media/${font}" as="font" type="font/woff2" crossorigin>`;
     if (s.includes('_next')) throw new Error(`${f}: a rămas o cale către _next`);
+  }
+  if (adresa) {
+    const url = `${adresa}/${f === 'index.html' ? '' : f}`;
+    s = s.replace(/<meta property="og:image"[^>]*>/, '').replace('</head>', `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:image" content="${adresa}/og.jpg"></head>`);
   }
   writeFileSync(join('artifact', f), s.replace(/<meta charset="utf-8"\/?>/i, (m) => m + cap));
 }

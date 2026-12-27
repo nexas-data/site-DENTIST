@@ -26,6 +26,7 @@ body { @apply bg-background font-body text-foreground antialiased; overflow-x: c
 
 .legal-links nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
 .legal-links a { display: inline-block; padding: 9px 0; text-decoration: underline; text-underline-offset: 3px; }
+.legal-links img { width: 250px; max-width: 100%; height: auto; }
 .legal-links a:hover { color: #1447e6; }
 
 /* datele lipsă din config.js, pe site-ul model */

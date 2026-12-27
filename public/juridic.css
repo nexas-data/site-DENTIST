@@ -14,3 +14,4 @@ footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}footer a{display:inline-bloc
 .date-firma { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 24px; margin: 14px 0; }
 .date-firma dt { font-weight: 600; }
 .date-firma dd { margin: 2px 0 0; }
+footer img { width: 250px; max-width: 100%; height: auto; }
