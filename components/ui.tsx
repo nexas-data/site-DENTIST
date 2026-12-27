@@ -1,8 +1,9 @@
 'use client';
 
 import { ArrowRightIcon } from '@phosphor-icons/react';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type ComponentProps, type ReactNode } from 'react';
 import { DE_COMPLETAT } from '../lib/content';
+import latimi from '../lib/imagini.json';
 
 const base =
   'inline-flex items-center justify-center gap-4 rounded-full font-ui font-medium transition-all duration-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
@@ -28,6 +29,14 @@ export function ArrowButton({ href, children, variant = 'primary', className = '
       <ArrowRightIcon size={20} weight="bold" aria-hidden />
     </a>
   );
+}
+
+/** Imagine cu variantele WebP făcute la build din public/images (scripts/imagini.mjs). O poză fără variante se încarcă direct. */
+export function Img({ src, sizes = '(min-width: 768px) 50vw, 100vw', alt, ...rest }: ComponentProps<'img'> & { src: string; alt: string }) {
+  const l = (latimi as Record<string, number[]>)[src];
+  const srcSet = l?.map((w) => `${src.replace(/\.\w+$/, '')}-${w}.webp ${w}w`).join(', ');
+  // loading și sizes înainte de src: altfel unele browsere pornesc descărcarea prea devreme
+  return <img alt={alt} {...rest} sizes={srcSet && sizes} srcSet={srcSet} src={src} />;
 }
 
 /** Text din config.js: datele lipsă apar ca marcaj vizibil. */

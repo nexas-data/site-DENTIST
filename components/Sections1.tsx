@@ -1,10 +1,9 @@
 'use client';
 
 import { CheckIcon, FirstAidKitIcon, PhoneIcon, ShieldCheckIcon, SmileyIcon, SparkleIcon, SunIcon, ArrowRightIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { SERVICE_ITEMS, useContent } from '../lib/content';
-import { ArrowButton, btn, ContactLink, Eyebrow, H2, Marquee, Text } from './ui';
+import { ArrowButton, btn, ContactLink, Eyebrow, H2, Img, Marquee, Text } from './ui';
 import { CurtainImage, ExpandOnScroll, Reveal, RevealGroup, ScrollHighlight, SplitHeading } from './motion';
 
 const CURVE = 'polygon(0% 0%, 10% 3%, 20% 5%, 30% 6.5%, 40% 7.5%, 50% 8%, 60% 7.5%, 70% 6.5%, 80% 5%, 90% 3%, 100% 0%, 100% 100%, 90% 97%, 80% 95%, 70% 93.5%, 60% 92.5%, 50% 92%, 40% 92.5%, 30% 93.5%, 20% 95%, 10% 97%, 0% 100%)';
@@ -34,7 +33,7 @@ export function Hero() {
               </div>
               {HERO.eyebrow}
             </div>
-            <SplitHeading as="h1" onLoad delay={0.2} text={HERO.title} className="mx-auto max-w-3xl font-heading text-5xl leading-tight tracking-tight text-foreground md:text-7xl md:leading-tight lg:text-8xl lg:leading-tight" />
+            <SplitHeading as="h1" onLoad text={HERO.title} className="mx-auto max-w-3xl font-heading text-5xl leading-tight tracking-tight text-foreground md:text-7xl md:leading-tight lg:text-8xl lg:leading-tight" />
             <p className="mx-auto max-w-2xl font-body text-lg text-foreground/70">{HERO.subtitle}</p>
           </div>
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -47,16 +46,16 @@ export function Hero() {
       <div className="relative mt-16 md:mt-24">
         <div style={{ clipPath: CURVE }}>
           <Marquee animation="animate-marquee-hero">
-            {HERO.images.map((im) => (
+            {HERO.images.map((im, i) => (
               <div key={im.src} className="group mx-2 overflow-hidden rounded-lg transition-all duration-300 sm:mx-4 sm:rounded-xl" style={{ width: 'clamp(280px, 80vw, 600px)', height: 'clamp(300px, 56vw, 500px)', aspectRatio: '10 / 7' }}>
-                <img className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" src={im.src} alt={im.alt} width={600} height={500} />
+                <Img className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" sizes="(min-width: 750px) 600px, 80vw" loading={i ? 'lazy' : undefined} fetchPriority="low" src={im.src} alt={im.alt} width={600} height={500} />
               </div>
             ))}
           </Marquee>
         </div>
       </div>
 
-      <div className="container mx-auto mt-24">
+      <div className="tarziu container mx-auto mt-24">
         <div className="space-y-20 text-center md:space-y-24">
           <div>
             <Reveal><Eyebrow>{MISSION.eyebrow}</Eyebrow></Reveal>
@@ -64,7 +63,7 @@ export function Hero() {
           </div>
           <Reveal className="relative flex flex-col items-center">
             <div className="relative z-10 mb-6 h-20 w-20 overflow-hidden rounded-full">
-              <img className="h-full w-full object-cover" src={MISSION.avatar} alt={MISSION.role} width={128} height={128} />
+              <Img className="h-full w-full object-cover" sizes="80px" loading="lazy" src={MISSION.avatar} alt={MISSION.role} width={128} height={128} />
             </div>
             <div className="relative z-10 font-heading text-2xl text-foreground"><Text>{MISSION.name}</Text></div>
             <div className="relative z-10 mt-2 font-body text-base text-foreground/70">{MISSION.role}</div>
@@ -137,7 +136,7 @@ export function Services() {
         </div>
         <ServicesShowcase />
         <div className="mt-16 lg:mt-20">
-          <ExpandOnScroll className="aspect-4/3 md:aspect-video" background={<img className="h-full w-full object-cover" src={SERVICES.banner.image} alt={SERVICES.banner.alt} loading="lazy" />}>
+          <ExpandOnScroll className="aspect-4/3 md:aspect-video" background={<Img className="h-full w-full object-cover" sizes="100vw" src={SERVICES.banner.image} alt={SERVICES.banner.alt} loading="lazy" />}>
             <div className="absolute inset-0 bg-black/50" />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 md:gap-6 md:p-12">
               <SplitHeading text={SERVICES.banner.title} className="text-center font-heading text-3xl text-white sm:text-4xl md:text-5xl lg:text-6xl" />
@@ -152,42 +151,49 @@ export function Services() {
 
 /* Servicii: imagine fixă (sticky) care se schimbă cu cortină + listă numerotată activată de scroll */
 function ServicesShowcase() {
-  const [active, setActive] = useState(0);
+  // ultimele două imagini: cea nouă se ridică peste cea dinainte
+  const [straturi, setStraturi] = useState([{ nr: 0, i: 0 }]);
+  const lista = useRef<HTMLOListElement>(null);
   const items = SERVICE_ITEMS;
   const total = String(items.length).padStart(2, '0');
+  const { nr, i: active } = straturi[straturi.length - 1];
+  const activeaza = (i: number) => setStraturi((s) => {
+    const sus = s[s.length - 1];
+    return sus.i === i ? s : [sus, { nr: sus.nr + 1, i }];
+  });
+  useEffect(() => {
+    // devine activ rândul care trece prin banda din mijlocul ecranului
+    const io = new IntersectionObserver((intrari) => {
+      for (const e of intrari) if (e.isIntersecting) activeaza([...lista.current!.children].indexOf(e.target));
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    for (const rand of lista.current!.children) io.observe(rand);
+    return () => io.disconnect();
+  }, []);
   return (
     <div className="mt-16 grid grid-cols-1 gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-16">
       {/* imaginea fixă (doar desktop) */}
       <div className="hidden lg:col-span-5 lg:block">
         <div className="sticky top-32 h-[min(70vh,640px)] overflow-hidden rounded-3xl bg-primary">
-          <AnimatePresence initial={false}>
-            <motion.div
-              key={active}
-              className="absolute inset-0"
-              initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
-              animate={{ clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 0.9, ease: [0.77, 0, 0.175, 1] } }}
-              exit={{ opacity: 0, transition: { delay: 0.9, duration: 0.01 } }}
-            >
-              <motion.img className="h-full w-full object-cover" src={items[active].image} alt={items[active].title} initial={{ scale: 1.25 }} animate={{ scale: 1, transition: { duration: 1.4, ease: [0.16, 1, 0.3, 1] } }} />
-            </motion.div>
-          </AnimatePresence>
+          {straturi.map((s) => (
+            <div key={s.nr} className={`absolute inset-0 ${s.nr ? 'cortina-sus' : ''}`}>
+              <Img className="h-full w-full object-cover" sizes="45vw" loading="lazy" src={items[s.i].image} alt={items[s.i].title} />
+            </div>
+          ))}
           <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/70 via-slate-950/0 to-slate-950/0" />
           <div className="absolute bottom-0 left-0 right-0 z-[2] flex items-end justify-between p-8">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={active} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
-                <div className="font-heading text-7xl leading-none text-white">{String(active + 1).padStart(2, '0')}</div>
-                <div className="mt-2 font-body text-sm text-white/80">{items[active].title}</div>
-              </motion.div>
-            </AnimatePresence>
+            <div key={nr} className={nr ? 'apare-text' : undefined}>
+              <div className="font-heading text-7xl leading-none text-white">{String(active + 1).padStart(2, '0')}</div>
+              <div className="mt-2 font-body text-sm text-white/80">{items[active].title}</div>
+            </div>
             <div className="font-ui text-sm font-medium text-white/70">/ {total}</div>
           </div>
         </div>
       </div>
 
       {/* lista */}
-      <ol className="lg:col-span-7">
+      <ol ref={lista} className="lg:col-span-7">
         {items.map((s, i) => (
-          <ServiceRow key={s.title} index={i} item={s} active={active === i} onActive={() => setActive(i)} />
+          <ServiceRow key={s.title} index={i} item={s} active={active === i} onActive={() => activeaza(i)} />
         ))}
       </ol>
     </div>
@@ -195,17 +201,12 @@ function ServicesShowcase() {
 }
 
 function ServiceRow({ index, item, active, onActive }: { index: number; item: (typeof SERVICE_ITEMS)[number]; active: boolean; onActive: () => void }) {
-  const ref = useRef<HTMLLIElement>(null);
-  // devine activ când rândul trece prin banda din mijlocul ecranului
-  const inBand = useInView(ref, { margin: '-45% 0px -45% 0px' });
-  useEffect(() => { if (inBand) onActive(); }, [inBand]); // eslint-disable-line react-hooks/exhaustive-deps
   const Icon = ICONS[item.icon];
   return (
-    <motion.li
-      ref={ref}
+    <li
+      data-anim="0.3"
       onMouseEnter={onActive}
-      className="group relative border-t border-foreground/10 py-8 last:border-b lg:py-10"
-      initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className="apare [--d:0s] [--y:40px] group relative border-t border-foreground/10 py-8 last:border-b lg:py-10"
     >
       {/* linia albastră care se „umple” pe rândul activ */}
       <span aria-hidden className={`absolute -top-px left-0 h-0.5 w-full origin-left bg-primary transition-transform duration-700 ease-out ${active ? 'scale-x-100' : 'scale-x-0'}`} />
@@ -226,12 +227,12 @@ function ServiceRow({ index, item, active, onActive }: { index: number; item: (t
                 Programează o consultație<ArrowRightIcon size={16} weight="bold" aria-hidden />
               </a>
               {/* pe mobil fiecare serviciu își are poza */}
-              <CurtainImage src={item.image} alt={item.title} className="mt-6 aspect-16/10 rounded-2xl lg:hidden" />
+              <CurtainImage sizes="80vw" src={item.image} alt={item.title} className="mt-6 aspect-16/10 rounded-2xl lg:hidden" />
             </div>
           </div>
         </div>
       </div>
-    </motion.li>
+    </li>
   );
 }
 

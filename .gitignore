@@ -5,3 +5,4 @@ artifact
 *.tsbuildinfo
 next-env.d.ts
 de-urcat
+public/images/**/*-[0-9]*.webp

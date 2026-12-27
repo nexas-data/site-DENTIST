@@ -4,10 +4,10 @@
 
 /* DDent Serif este Ovo (SIL OFL) completat cu ă, ș, ț. Vezi scripts/patch-ovo.py */
 @font-face { font-family: "DDent Serif"; font-weight: 400; font-display: swap; src: url(./fonts/ddent-serif.woff2) format("woff2");  }
-@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(./fonts/inter-latin-wght-normal.woff2) format("woff2");  }
-@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(./fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0; }
-@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url(./fonts/onest-latin-wght-normal.woff2) format("woff2");  }
-@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url(./fonts/onest-latin-ext-wght-normal.woff2) format("woff2"); unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0; }
+@font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url(./fonts/inter-latin-wght-normal.woff2) format("woff2");  }
+@font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url(./fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range:U+0100-017F,U+0218-021B,U+20A0-20C0; }
+@font-face { font-family: "Onest"; font-weight: 400 700; font-display: swap; src: url(./fonts/onest-latin-wght-normal.woff2) format("woff2");  }
+@font-face { font-family: "Onest"; font-weight: 400 700; font-display: swap; src: url(./fonts/onest-latin-ext-wght-normal.woff2) format("woff2"); unicode-range:U+0100-017F,U+0218-021B,U+20A0-20C0; }
 :root { --font-heading: "DDent Serif"; --font-body: "Inter"; --font-ui: "Onest"; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 120px; -webkit-text-size-adjust: 100%; }
@@ -33,3 +33,44 @@ body { @apply bg-background font-body text-foreground antialiased; overflow-x: c
 .date-firma { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 24px; margin: 14px 0; }
 .date-firma dt { font-weight: 600; }
 .date-firma dd { margin: 2px 0 0; }
+
+/* Animații (vezi components/motion.tsx). Starea ascunsă există doar dacă JavaScript merge și mișcarea este permisă. */
+@keyframes urca { from { transform: translateY(110%); } }
+@keyframes ridica { from { transform: translateY(20px); } }
+@keyframes apare-text { from { opacity: 0; transform: translateY(24px); } }
+@keyframes cortina-sus { from { clip-path: inset(100% 0 0 0); } }
+@keyframes zoom { from { transform: scale(1.25); } }
+.cuvant { display: inline-block; }
+@layer components {
+  .meniu { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease-out, visibility .25s; }
+  .meniu.deschis { grid-template-rows: 1fr; visibility: inherit; }
+  .meniu > * { min-height: 0; overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) { .meniu { transition: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .intrare { animation: ridica .5s ease-out; }
+  .la-incarcare .cuvant { animation: urca .9s cubic-bezier(.16, 1, .3, 1) var(--d) backwards; }
+  .cortina-sus { animation: cortina-sus .9s cubic-bezier(.77, 0, .175, 1); }
+  .cortina-sus img { animation: zoom 1.4s cubic-bezier(.16, 1, .3, 1); }
+  .apare-text { animation: apare-text .45s cubic-bezier(.16, 1, .3, 1); }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .apare, .grup > * { opacity: 0; transform: translateY(var(--y)); }
+  .apare.vazut, .grup.vazut > * { opacity: 1; transform: none; transition: opacity .9s cubic-bezier(.16, 1, .3, 1) var(--d), transform .9s cubic-bezier(.16, 1, .3, 1) var(--d); }
+
+  .titlu[data-anim] .cuvant { transform: translateY(110%); }
+  .titlu.vazut .cuvant { transform: none; transition: transform 1s cubic-bezier(.16, 1, .3, 1) var(--d); }
+
+  .cortina > div { transform: scale(1.3); }
+  .cortina.vazut > div { transform: none; transition: transform 1.6s cubic-bezier(.16, 1, .3, 1) calc(var(--d) + .15s); }
+  .cortina::after { content: ""; position: absolute; inset: 0; z-index: 1; background: #155dfc; }
+  .cortina.vazut::after { transform: translateX(101%); transition: transform 1.1s cubic-bezier(.77, 0, .175, 1) var(--d); }
+  .cortina.de-jos.vazut::after { transform: translateY(-101%); }
+
+  .aprinde > span { opacity: .15; }
+}
+
+/* La deschidere browserul așază doar ce se vede. Restul se așază pe rând, imediat după (Animatii din motion.tsx). */
+.tarziu, .intrare > * + * { content-visibility: auto; contain-intrinsic-size: auto 1000px; }
+.intrare > .asezat, .asezat { content-visibility: visible; }

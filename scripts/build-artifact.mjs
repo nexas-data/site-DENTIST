@@ -1,26 +1,44 @@
 // Transformă exportul static (out/) într-o variantă cu căi relative (artifact/),
 // care funcționează pe orice găzduire și din orice subfolder. Folderul artifact/ se urcă pe site.
-import { cpSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync, renameSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { build } from 'esbuild';
+import csp from './csp.cjs';
 
 rmSync('artifact', { recursive: true, force: true });
 cpSync('out', 'artifact', { recursive: true });
-for (const f of ['404.html', '_not-found.html', '_not-found.txt', 'index.txt', '404']) rmSync(join('artifact', f), { recursive: true, force: true });
-for (const f of readdirSync('artifact')) if (f.endsWith('.txt') || readdirSync('artifact').includes(f + '.html') || f === '_not-found') rmSync(join('artifact', f), { recursive: true, force: true });
+// rămân doar paginile și fișierele din public/; din Next.js luăm stilurile și fonturile
+for (const f of readdirSync('artifact')) if (f.endsWith('.txt') || f.startsWith('_') || f.startsWith('404') || readdirSync('artifact').includes(f + '.html')) rmSync(join('artifact', f), { recursive: true, force: true });
+mkdirSync('artifact/assets');
+for (const d of ['css', 'media']) cpSync(`out/_next/static/${d}`, `artifact/assets/${d}`, { recursive: true });
+for (const f of readdirSync('artifact/assets/css')) {
+  const p = join('artifact/assets/css', f);
+  writeFileSync(p, readFileSync(p, 'utf8').replaceAll('/_next/static/media/', '../media/'));
+}
 
-// Serverul de artefacte rezervă numele care încep cu „_”: _next -> assets, iar fișierele
-// nefolosite de App Router (_buildManifest, pages/_app, _not-found...) sunt eliminate.
-renameSync('artifact/_next', 'artifact/assets');
-const walk0 = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk0(p) : [p]; });
-for (const f of walk0('artifact')) if (f.split('/').some((seg) => seg.startsWith('_'))) rmSync(f);
+// Scriptul paginilor: componentele noastre cu Preact în loc de React.
+const { metafile } = await build({
+  entryPoints: ['client/index.tsx'], outdir: 'artifact/assets/js', entryNames: 'site-[hash]', metafile: true,
+  bundle: true, minify: true, format: 'iife', target: 'es2020', jsx: 'automatic', legalComments: 'none',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  alias: { react: 'preact/compat', 'react-dom': 'preact/compat', 'react-dom/client': 'preact/compat/client', 'react/jsx-runtime': 'preact/jsx-runtime' },
+});
+const script = basename(Object.keys(metafile.outputs)[0]);
+const font = readdirSync('artifact/assets/media').find((f) => f.startsWith('ddent-serif'));
 
-const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-for (const file of walk('artifact')) {
-  const ext = extname(file);
-  if (!['.html', '.js', '.css'].includes(ext)) continue;
-  let s = readFileSync(file, 'utf8');
-  if (ext === '.css') s = s.replaceAll('/_next/static/media/', '../media/');
-  else s = s.replaceAll('"/icon.svg', '"./icon.svg').replaceAll('\\"/icon.svg', '\\"./icon.svg').replaceAll('"/_next/', '"./assets/').replaceAll('\\"/_next/', '\\"./assets/');
-  writeFileSync(file, s);
+for (const f of readdirSync('artifact').filter((f) => f.endsWith('.html'))) {
+  let s = readFileSync(join('artifact', f), 'utf8');
+  // regulile CSP trebuie să fie înaintea oricărui script
+  let cap = `<meta http-equiv="Content-Security-Policy" content="${csp.pagina}">`;
+  if (s.includes('id="app"')) {
+    s = s.replace(/<script(?![^>]*src="(config|comun)\.js")[^>]*>[\s\S]*?<\/script>/g, '')
+      .replace(/<link rel="preload" as="script"[^>]*>/g, '')
+      .replace(/<script src="(config|comun)\.js">/g, '<script src="$1.js" defer>')
+      .replaceAll('"/icon.svg', '"./icon.svg').replaceAll('"/_next/static/', '"./assets/')
+      .replace('</head>', () => `<script src="./assets/js/${script}" defer></script></head>`);
+    cap += `<link rel="preload" href="./assets/media/${font}" as="font" type="font/woff2" crossorigin>`;
+    if (s.includes('_next')) throw new Error(`${f}: a rămas o cale către _next`);
+  }
+  writeFileSync(join('artifact', f), s.replace(/<meta charset="utf-8"\/?>/i, (m) => m + cap));
 }
 console.log('artifact/ gata');

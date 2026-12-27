@@ -11,5 +11,6 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return { title: a.title, description: a.excerpt };
 }
 export default async function Page({ params }: P) {
-  return <Articol slug={(await params).slug} />;
+  const { slug } = await params;
+  return <div id="app" data-articol={slug}><Articol slug={slug} /></div>;
 }

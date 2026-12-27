@@ -1,7 +1,6 @@
 'use client';
 
 import { CaretDownIcon, EnvelopeIcon, FacebookLogoIcon, InstagramLogoIcon, ListIcon, PhoneIcon, ToothIcon, XIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { useContent } from '../lib/content';
 import { btn, ContactLink, Text } from './ui';
@@ -53,15 +52,13 @@ function MobileGroup({ label, items, onNavigate }: { label: string; items: { lab
         {label}
         <CaretDownIcon size={16} className={`transition-transform duration-fast ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden pl-4">
-            {items.map((it) => (
-              <li key={it.label}><a className="block py-2 text-sm text-foreground/70 hover:text-primary" href={it.href} onClick={onNavigate}>{it.label}</a></li>
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+      <div className={`meniu ${open ? 'deschis' : ''}`} inert={!open}>
+        <ul className="pl-4">
+          {items.map((it) => (
+            <li key={it.label}><a className="block py-2 text-sm text-foreground/70 hover:text-primary" href={it.href} onClick={onNavigate}>{it.label}</a></li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -128,22 +125,17 @@ export default function Header() {
           </div>
         </div>
       </nav>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="overflow-hidden border-t border-foreground/10 bg-background lg:hidden"
-          >
-            <ul className="container mx-auto max-h-[calc(100vh-160px)] overflow-y-auto px-4 py-4">
-              {NAV.links.map((l) => <li key={l.label}><a className="block py-3 text-foreground transition-colors duration-fast hover:text-primary" href={l.href} onClick={close}>{l.label}</a></li>)}
-              <li><MobileGroup {...NAV.services} onNavigate={close} /></li>
-              <li><MobileGroup {...NAV.pages} onNavigate={close} /></li>
-              <li><a className="block py-3 text-foreground transition-colors duration-fast hover:text-primary" href={NAV.contact.href} onClick={close}>{NAV.contact.label}</a></li>
-              <li className="pt-4"><a className={btn('dark', 'w-full')} href="#programare" onClick={close}>{NAV.cta}</a></li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className={`meniu lg:hidden ${open ? 'deschis' : ''}`} inert={!open}>
+        <div className={`bg-background ${open ? 'border-t border-foreground/10' : ''}`}>
+          <ul className="container mx-auto max-h-[calc(100vh-160px)] overflow-y-auto px-4 py-4">
+            {NAV.links.map((l) => <li key={l.label}><a className="block py-3 text-foreground transition-colors duration-fast hover:text-primary" href={l.href} onClick={close}>{l.label}</a></li>)}
+            <li><MobileGroup {...NAV.services} onNavigate={close} /></li>
+            <li><MobileGroup {...NAV.pages} onNavigate={close} /></li>
+            <li><a className="block py-3 text-foreground transition-colors duration-fast hover:text-primary" href={NAV.contact.href} onClick={close}>{NAV.contact.label}</a></li>
+            <li className="pt-4"><a className={btn('dark', 'w-full')} href="#programare" onClick={close}>{NAV.cta}</a></li>
+          </ul>
+        </div>
+      </div>
     </header>
   );
 }
