@@ -24,6 +24,14 @@ if (S.model) lipsa.push('model trebuie să fie false')
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email)) lipsa.push('email (aici ajung cererile)')
 const cifre = String(S.telefon).replace(/\D/g, '')
 if (cifre.length < 10 || /^0?700000/.test(cifre)) lipsa.push('telefon')
+if (!S.oras) lipsa.push('oras')
+if (S.tip === 'dentist') {
+  if (!S.adresa) lipsa.push('adresa')
+  if (!S.program.length) lipsa.push('program')
+  if (!S.echipa.length || S.echipa.some(m => !m.nume)) lipsa.push('echipa (numele fiecărui medic; șterge rândurile în plus)')
+  const faraPret = S.tarife.filter(([, p]) => !p).map(([n]) => n)
+  if (faraPret.length) lipsa.push('tarife, prețul pentru: ' + faraPret.join(', '))
+}
 for (const k of ['denumire', 'cui', 'registru', 'sediu']) if (!F[k]) lipsa.push('firma.' + k)
 if (S.tip === 'dentist' && !F.autorizatii) lipsa.push('firma.autorizatii (aviz CMSR și autorizație sanitară)')
 if (!S.legal.furnizori) lipsa.push('legal.furnizori (cine găzduiește site-ul)')
@@ -33,6 +41,11 @@ if (lipsa.length) {
 }
 if (!fs.existsSync(path.join(T.din, 'index.html'))) {
   console.error('Rulează întâi: npm install, apoi npm run build')
+  process.exit(1)
+}
+
+if (fs.readFileSync(path.join(T.din, 'index.html'), 'utf8').includes('DE COMPLETAT')) {
+  console.error('Site-ul construit are încă date lipsă. Rulează din nou: npm run build')
   process.exit(1)
 }
 

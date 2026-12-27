@@ -1,7 +1,8 @@
 'use client';
 
 import { ArrowRightIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
+import { DE_COMPLETAT } from '../lib/content';
 
 const base =
   'inline-flex items-center justify-center gap-4 rounded-full font-ui font-medium transition-all duration-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
@@ -27,6 +28,16 @@ export function ArrowButton({ href, children, variant = 'primary', className = '
       <ArrowRightIcon size={20} weight="bold" aria-hidden />
     </a>
   );
+}
+
+/** Text din config.js: datele lipsă apar ca marcaj vizibil. */
+export function Text({ children }: { children: string }) {
+  return children.split(DE_COMPLETAT).map((t, i) => <Fragment key={i}>{i > 0 && <span className="de-completat">{DE_COMPLETAT}</span>}{t}</Fragment>);
+}
+
+/** Link de contact. Fără adresă (date lipsă) rămâne text simplu, ca să nu ducă nicăieri. */
+export function ContactLink({ href, className, children, ...rest }: { href: string; className: string; children: ReactNode; 'aria-label'?: string }) {
+  return href ? <a className={className} href={href} {...rest}>{children}</a> : <span className={className}>{children}</span>;
 }
 
 export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {

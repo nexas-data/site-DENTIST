@@ -13,9 +13,12 @@
   const mailDate = F.emailDate || S.email
   const contact = () => {
     const l = [mailDate && a(mailDate, 'mailto:' + mailDate), S.telefon && a(S.telefon, C.telHref(S.telefon))].filter(Boolean)
+    if (!l.length && S.model) return ['telefon ', C.marcaj(), ' sau e-mail ', C.marcaj()]
     return l.length === 2 ? [l[0], ' sau ', l[1]] : l.length ? l : ['formularul de pe site']
   }
-  const operator = F.denumire || S.nume
+  // Pe site-ul model datele lipsă se văd ca [DE COMPLETAT]; la client partea lipsă nu apare.
+  const sau = (v, inainte = '') => v ? [inainte + v] : S.model ? [inainte, C.marcaj()] : []
+  const operator = F.denumire || (S.model ? C.marcaj() : S.nume)
   const luni = G.pastrareLuni || 6
   const inapoi = a('← ' + S.nume, C.pagina('./index.html'))
   main.append(h('nav', inapoi), h('h1', TITLU[id]), p('Ultima actualizare: ' + (G.actualizat || '26 decembrie 2026')))
@@ -24,7 +27,7 @@
     n.className = 'nota'
     main.append(n)
   }
-  const cine = () => p(h('strong', operator), F.sediu ? ', cu sediul în ' + F.sediu : '', F.cui ? ', CUI ' + F.cui : '', F.registru ? ', înregistrată la Registrul Comerțului cu nr. ' + F.registru : '', F.autorizatii ? '. ' + F.autorizatii : '', '. Ne poți contacta la ', ...contact(), '.')
+  const cine = () => p(h('strong', operator), ...sau(F.sediu, ', cu sediul în '), ...sau(F.cui, ', CUI '), ...sau(F.registru, ', înregistrată la Registrul Comerțului cu nr. '), ...sau(F.autorizatii, S.model && !F.autorizatii ? '. Aviz CMSR și autorizație sanitară: ' : '. '), '. Ne poți contacta la ', ...contact(), '.')
 
   if (id === 'confidentialitate') {
     parte('Cine răspunde de datele tale', cine())
@@ -36,7 +39,7 @@
       ]),
       p('Câmpurile obligatorii sunt marcate în formular. Fără ele nu te putem contacta. Nu luăm decizii automate și nu facem profilare.'))
     parte('Cât timp păstrăm datele', p('Cererile din formular: ' + luni + ' luni de la primire, dacă nu devii client. Dacă devii client, păstrăm documentele lucrării cât cere legea contabilă și fiscală.'))
-    parte('Cui le transmitem', p('Nu vindem și nu închiriem date. Au acces la ele doar persoanele care se ocupă de cereri și furnizorii care ne ajută tehnic: ' + (G.furnizori || 'găzduirea site-ului și serviciul de e-mail') + '. Dacă alegi WhatsApp, mesajul trece prin serviciul Meta, după regulile lui. Autorităților le transmitem date doar când legea ne obligă.'),
+    parte('Cui le transmitem', p('Nu vindem și nu închiriem date. Au acces la ele doar persoanele care se ocupă de cereri și furnizorii care ne ajută tehnic: ', ...(G.furnizori || !S.model ? [G.furnizori || 'găzduirea site-ului și serviciul de e-mail'] : ['găzduirea site-ului și serviciul de e-mail ', C.marcaj()]), '. Dacă alegi WhatsApp, mesajul trece prin serviciul Meta, după regulile lui. Autorităților le transmitem date doar când legea ne obligă.'),
       p('Dacă un furnizor prelucrează date în afara Spațiului Economic European, transferul se face doar cu garanțiile cerute de GDPR: o decizie de adecvare sau clauzele contractuale standard.'))
     parte('Drepturile tale', p('Poți cere acces la date, corectarea, ștergerea sau restricționarea lor, portabilitatea lor și te poți opune prelucrării bazate pe interes legitim. Scrie-ne la ', ...contact(), '. Răspundem în cel mult o lună.'),
       p('Poți depune și plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (', a('dataprotection.ro', 'https://www.dataprotection.ro/'), ').'))
