@@ -11,3 +11,5 @@ Site de prezentare pentru o clinică stomatologică: servicii, echipă, tarife, 
 - **Securitate (CSP):** regulile sunt în `scripts/csp.cjs` și ajung în fiecare pagină. Un serviciu extern (hartă, statistici) trebuie adăugat acolo, altfel browserul îl blochează.
 
 Site-ul nu are recenzii, imagini înainte și după, reduceri sau promisiuni de rezultat, din cauza regulilor pentru publicitatea medicală. Nu le adăuga fără acordul clientului și verificarea regulilor CMSR.
+
+**Publicarea site-ului model** (dentist.nexas.ro, pe calculatorul NEXAS): `git pull`, `npm ci`, apoi `powershell -ExecutionPolicy Bypass -File scripts/publica.ps1`. Scriptul construiește, păstrează versiunea veche, repornește serverul prezentărilor și revine singur dacă ceva nu merge.

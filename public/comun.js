@@ -58,7 +58,8 @@
     }
     for (const [t, href] of LEGAL) leg(t, './' + href)
     leg('ANPC', ANPC, true)
-    leg('Reclamații ANPC (SAL)', SAL, true)
+    leg('', SAL, true)
+    nav.lastElementChild.append(Object.assign(new Image(250, 50), { loading: 'lazy', src: './anpc.png', alt: 'ANPC – Soluționarea alternativă a litigiilor' }))
     loc.append(nav)
     if (identitate.length) {
       const dl = document.createElement('dl')
