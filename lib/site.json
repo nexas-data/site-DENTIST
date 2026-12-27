@@ -3,16 +3,12 @@
   "model": true,
   "domeniu": "",
   "nume": "D DENT",
-  "telefon": "0700 000 304",
+  "telefon": "",
   "whatsapp": "",
   "email": "",
   "adresa": "",
-  "oras": "București",
-  "program": [
-    "Luni–Vineri: 9:00–18:00",
-    "Sâmbătă: 9:00–14:00",
-    "Duminică: închis"
-  ],
+  "oras": "",
+  "program": [],
   "ore": [
     "9:00",
     "10:00",
@@ -29,17 +25,17 @@
   "formular": "trimite.php",
   "echipa": [
     {
-      "nume": "Dr. Matei Zăvoianu",
+      "nume": "",
       "rol": "Medic stomatolog, implantologie",
       "imagine": "images/team/dr-james.svg"
     },
     {
-      "nume": "Dr. Ilinca Vornicel",
+      "nume": "",
       "rol": "Medic stomatolog, estetică dentară",
       "imagine": "images/team/dr-emily.svg"
     },
     {
-      "nume": "Dr. Sânziana Pârcălab",
+      "nume": "",
       "rol": "Medic stomatolog, ortodonție",
       "imagine": "images/team/dr-sophia.svg"
     }
@@ -47,43 +43,43 @@
   "tarife": [
     [
       "Consultație și plan de tratament",
-      "150"
+      ""
     ],
     [
       "Radiografie dentară",
-      "50"
+      ""
     ],
     [
       "Igienizare profesională",
-      "350"
+      ""
     ],
     [
       "Obturație (plombă)",
-      "de la 250"
+      ""
     ],
     [
       "Tratament de canal",
-      "de la 600"
+      ""
     ],
     [
       "Extracție simplă",
-      "de la 250"
+      ""
     ],
     [
       "Coroană ceramică",
-      "de la 1.200"
+      ""
     ],
     [
       "Albire dentară în cabinet",
-      "de la 1.000"
+      ""
     ],
     [
       "Implant dentar, fără coroană",
-      "de la 2.500"
+      ""
     ],
     [
       "Consultație ortodontică",
-      "200"
+      ""
     ]
   ],
   "firma": {

@@ -6,7 +6,7 @@ import { ARTICLES } from '../lib/articles';
 import { SERVICE_ITEMS, useContent } from '../lib/content';
 import { Logo } from './Header';
 import { PhoneButton } from './Sections1';
-import { ArrowButton, Eyebrow, H2 } from './ui';
+import { ArrowButton, ContactLink, Eyebrow, H2, Text } from './ui';
 import { CurtainImage, Reveal, RevealGroup, SplitHeading } from './motion';
 
 /* 9. TARIFE */
@@ -26,7 +26,7 @@ export function Pricing() {
             {PRICING.rows.map(([nume, pret]) => (
               <div key={nume} className="flex items-baseline justify-between gap-6 border-b border-border py-5 last:border-0">
                 <dt className="font-body text-base text-foreground">{nume}</dt>
-                <dd className="shrink-0 font-heading text-xl text-foreground sm:text-2xl">{pret} lei</dd>
+                <dd className="shrink-0 font-heading text-xl text-foreground sm:text-2xl"><Text>{pret}</Text> lei</dd>
               </div>
             ))}
           </dl>
@@ -94,7 +94,7 @@ export function Faq() {
                     </h3>
                     <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={`overflow-hidden transition-all duration-300 `} hidden={!isOpen}>
                       <div className="px-4 pb-4 sm:px-5 sm:pb-5">
-                        <p className="font-body text-sm leading-relaxed text-foreground/70 sm:text-base">{f.a}</p>
+                        <p className="font-body text-sm leading-relaxed text-foreground/70 sm:text-base"><Text>{f.a}</Text></p>
                       </div>
                     </div>
                   </div>
@@ -152,14 +152,14 @@ export function Footer() {
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:gap-6">
             <h2 className="font-heading text-xl text-white sm:text-2xl">{FOOTER.connect}</h2>
             <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
-              <a className="flex items-center gap-3 text-white transition-colors duration-normal hover:text-white/80" href={CONTACT.phoneHref}>
+              {CONTACT.phoneDisplay && <ContactLink className="flex items-center gap-3 text-white transition-colors duration-normal hover:text-white/80" href={CONTACT.phoneHref}>
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"><PhoneIcon size={16} weight="fill" aria-hidden /></div>
-                <span className="font-heading text-xl">{CONTACT.phoneDisplay}</span>
-              </a>
-              {CONTACT.email && <a className="flex items-center gap-3 text-white transition-colors duration-normal hover:text-white/80" href={`mailto:${CONTACT.email}`}>
+                <span className="font-heading text-xl"><Text>{CONTACT.phoneDisplay}</Text></span>
+              </ContactLink>}
+              {CONTACT.email && <ContactLink className="flex items-center gap-3 text-white transition-colors duration-normal hover:text-white/80" href={CONTACT.emailHref}>
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"><EnvelopeIcon size={16} weight="fill" aria-hidden /></div>
-                <span className="font-heading text-xl">{CONTACT.email}</span>
-              </a>}
+                <span className="font-heading text-xl"><Text>{CONTACT.email}</Text></span>
+              </ContactLink>}
             </div>
           </div>
         </div>
@@ -189,13 +189,13 @@ export function Footer() {
             <div>
               <h3 className="mb-4 font-heading text-xl text-foreground sm:text-2xl">{FOOTER.contactTitle}</h3>
               <ul className="space-y-3 text-sm font-medium text-foreground/75">
-                <li className="flex items-start gap-2"><MapPinIcon size={16} weight="fill" className="mt-0.5 shrink-0 text-primary" aria-hidden /><span>{CONTACT.address}</span></li>
-                <li className="flex items-center gap-2"><PhoneIcon size={16} weight="fill" className="shrink-0 text-primary" aria-hidden /><a className="transition-colors duration-fast hover:text-primary" href={CONTACT.phoneHref}>{CONTACT.phoneDisplay}</a></li>
-                {CONTACT.email && <li className="flex items-center gap-2"><EnvelopeIcon size={16} weight="fill" className="shrink-0 text-primary" aria-hidden /><a className="transition-colors duration-fast hover:text-primary" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>}
+                {CONTACT.address && <li className="flex items-start gap-2"><MapPinIcon size={16} weight="fill" className="mt-0.5 shrink-0 text-primary" aria-hidden /><span><Text>{CONTACT.address}</Text></span></li>}
+                {CONTACT.phoneDisplay && <li className="flex items-center gap-2"><PhoneIcon size={16} weight="fill" className="shrink-0 text-primary" aria-hidden /><ContactLink className="transition-colors duration-fast hover:text-primary" href={CONTACT.phoneHref}><Text>{CONTACT.phoneDisplay}</Text></ContactLink></li>}
+                {CONTACT.email && <li className="flex items-center gap-2"><EnvelopeIcon size={16} weight="fill" className="shrink-0 text-primary" aria-hidden /><ContactLink className="transition-colors duration-fast hover:text-primary" href={CONTACT.emailHref}><Text>{CONTACT.email}</Text></ContactLink></li>}
               </ul>
               <div className="mt-6">
                 <h4 className="mb-2 font-heading text-xl text-foreground sm:text-2xl">{FOOTER.hoursTitle}</h4>
-                <p className="text-sm font-medium text-foreground/75">{HOURS.map((h, i) => <span key={h}>{h}{i < HOURS.length - 1 && <br />}</span>)}</p>
+                <p className="text-sm font-medium text-foreground/75">{HOURS.map((h, i) => <span key={h}><Text>{h}</Text>{i < HOURS.length - 1 && <br />}</span>)}</p>
               </div>
             </div>
           </div>

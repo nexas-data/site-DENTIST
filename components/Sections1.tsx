@@ -4,18 +4,19 @@ import { CheckIcon, FirstAidKitIcon, PhoneIcon, ShieldCheckIcon, SmileyIcon, Spa
 import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { SERVICE_ITEMS, useContent } from '../lib/content';
-import { ArrowButton, btn, Eyebrow, H2, Marquee } from './ui';
+import { ArrowButton, btn, ContactLink, Eyebrow, H2, Marquee, Text } from './ui';
 import { CurtainImage, ExpandOnScroll, Reveal, RevealGroup, ScrollHighlight, SplitHeading } from './motion';
 
 const CURVE = 'polygon(0% 0%, 10% 3%, 20% 5%, 30% 6.5%, 40% 7.5%, 50% 8%, 60% 7.5%, 70% 6.5%, 80% 5%, 90% 3%, 100% 0%, 100% 100%, 90% 97%, 80% 95%, 70% 93.5%, 60% 92.5%, 50% 92%, 40% 92.5%, 30% 93.5%, 20% 95%, 10% 97%, 0% 100%)';
 
 export function PhoneButton() {
   const { CONTACT } = useContent();
+  if (!CONTACT.phoneDisplay) return null;
   return (
-    <a className={btn('ghost')} href={CONTACT.phoneHref}>
+    <ContactLink className={btn('ghost')} href={CONTACT.phoneHref}>
       <PhoneIcon size={20} weight="fill" aria-hidden />
-      {CONTACT.phoneDisplay}
-    </a>
+      <Text>{CONTACT.phoneDisplay}</Text>
+    </ContactLink>
   );
 }
 
@@ -63,9 +64,9 @@ export function Hero() {
           </div>
           <Reveal className="relative flex flex-col items-center">
             <div className="relative z-10 mb-6 h-20 w-20 overflow-hidden rounded-full">
-              <img className="h-full w-full object-cover" src={MISSION.avatar} alt={MISSION.name} width={128} height={128} />
+              <img className="h-full w-full object-cover" src={MISSION.avatar} alt={MISSION.role} width={128} height={128} />
             </div>
-            <div className="relative z-10 font-heading text-2xl text-foreground">{MISSION.name}</div>
+            <div className="relative z-10 font-heading text-2xl text-foreground"><Text>{MISSION.name}</Text></div>
             <div className="relative z-10 mt-2 font-body text-base text-foreground/70">{MISSION.role}</div>
           </Reveal>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -248,13 +249,13 @@ export function Team() {
         </div>
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-20 lg:grid-cols-3">
           {TEAM.members.map((m, i) => (
-            <div key={m.nume} className="group relative aspect-3/4 overflow-hidden rounded-2xl">
-              <CurtainImage src={m.imagine} alt={m.nume} delay={i * 0.12} from="bottom" className="!absolute inset-0" imgClassName="transition-transform duration-500 group-hover:scale-105" />
+            <div key={i} className="group relative aspect-3/4 overflow-hidden rounded-2xl">
+              <CurtainImage src={m.imagine} alt={m.rol} delay={i * 0.12} from="bottom" className="!absolute inset-0" imgClassName="transition-transform duration-500 group-hover:scale-105" />
               {/* la hover, eticheta devine albastră (idee din Klaas) */}
               <div className="absolute bottom-2 left-2 right-2 z-[2] rounded-xl bg-white p-6 transition-colors duration-300 group-hover:bg-primary [&_h3]:transition-colors [&_p]:transition-colors group-hover:[&_a]:text-white group-hover:[&_h3]:text-white group-hover:[&_p]:text-white/80">
                 <div className="flex items-end justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <h3 className=" font-heading text-xl text-foreground md:text-2xl">{m.nume}</h3>
+                    <h3 className=" font-heading text-xl text-foreground md:text-2xl"><Text>{m.nume}</Text></h3>
                     <p className="mt-1 font-body text-sm text-foreground/70">{m.rol}</p>
                   </div>
                 </div>

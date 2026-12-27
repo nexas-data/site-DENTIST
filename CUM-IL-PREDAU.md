@@ -1,6 +1,6 @@
 # Cum îl predau
 
-1. Deschide `public/config.js` și completează datele clientului. Pune `model: false`. Un câmp gol nu apare pe site.
+1. Deschide `public/config.js` și completează datele clientului. Tot ce vezi pe site ca **[DE COMPLETAT]** este un câmp gol de aici. La final pune `model: false`: marcajele dispar, iar un câmp rămas gol nu mai apare pe site.
 2. Înlocuiește pozele cu ale clientului, dacă are.
 3. Rulează npm install, apoi npm run build (o singură dată).
 4. Rulează `node pregateste.cjs https://domeniul-clientului.ro`. Dacă lipsește ceva, îți spune ce.

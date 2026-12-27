@@ -1,41 +1,42 @@
 // Toate datele site-ului. Se schimbă aici, fără programare: salvezi fișierul și reîncarci pagina.
-// Un câmp gol ('') nu apare pe site. Nu pune parole aici, fișierul este public.
+// Un câmp gol ('') apare ca [DE COMPLETAT] cât timp model este true. La client (model: false) nu mai apare deloc.
+// Nu pune parole aici, fișierul este public.
 window.SITE = {
   tip: 'dentist',
   model: true,                      // la client: false (dispare „Model realizat de NEXAS”)
   domeniu: '',                      // ex. 'https://www.cabinet.ro'
 
   nume: 'D DENT',
-  telefon: '0700 000 304',
+  telefon: '',                      // ex. '0722 123 456'
   whatsapp: '',                     // cu prefix, fără +: '40722123456'. Gol = fără buton WhatsApp
   email: '',                        // aici ajung cererile de programare
   adresa: '',                       // ex. 'Strada Florilor nr. 10'
-  oras: 'București',
-  program: ['Luni–Vineri: 9:00–18:00', 'Sâmbătă: 9:00–14:00', 'Duminică: închis'],
-  ore: ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+  oras: '',                         // ex. 'București'
+  program: [],                      // ex. ['Luni–Vineri: 9:00–18:00', 'Sâmbătă: 9:00–14:00', 'Duminică: închis']
+  ore: ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'], // orele din formular, după program
   facebook: '',                     // link complet
   instagram: '',                    // link complet
   formular: 'trimite.php',          // nu se schimbă
 
-  // Echipa. Poza: pune fișierul în images/team și schimbă calea. Primul medic apare și sus, lângă misiune.
+  // Echipa. Numele: ex. 'Dr. Prenume Nume'. Poza: pune fișierul în images/team și schimbă calea. Primul medic apare și sus, lângă misiune.
   echipa: [
-    { nume: 'Dr. Matei Zăvoianu', rol: 'Medic stomatolog, implantologie', imagine: 'images/team/dr-james.svg' },
-    { nume: 'Dr. Ilinca Vornicel', rol: 'Medic stomatolog, estetică dentară', imagine: 'images/team/dr-emily.svg' },
-    { nume: 'Dr. Sânziana Pârcălab', rol: 'Medic stomatolog, ortodonție', imagine: 'images/team/dr-sophia.svg' }
+    { nume: '', rol: 'Medic stomatolog, implantologie', imagine: 'images/team/dr-james.svg' },
+    { nume: '', rol: 'Medic stomatolog, estetică dentară', imagine: 'images/team/dr-emily.svg' },
+    { nume: '', rol: 'Medic stomatolog, ortodonție', imagine: 'images/team/dr-sophia.svg' }
   ],
 
-  // Tarife în lei
+  // Tarife în lei: ['serviciu', 'preț'], ex. '150' sau 'de la 250'
   tarife: [
-    ['Consultație și plan de tratament', '150'],
-    ['Radiografie dentară', '50'],
-    ['Igienizare profesională', '350'],
-    ['Obturație (plombă)', 'de la 250'],
-    ['Tratament de canal', 'de la 600'],
-    ['Extracție simplă', 'de la 250'],
-    ['Coroană ceramică', 'de la 1.200'],
-    ['Albire dentară în cabinet', 'de la 1.000'],
-    ['Implant dentar, fără coroană', 'de la 2.500'],
-    ['Consultație ortodontică', '200']
+    ['Consultație și plan de tratament', ''],
+    ['Radiografie dentară', ''],
+    ['Igienizare profesională', ''],
+    ['Obturație (plombă)', ''],
+    ['Tratament de canal', ''],
+    ['Extracție simplă', ''],
+    ['Coroană ceramică', ''],
+    ['Albire dentară în cabinet', ''],
+    ['Implant dentar, fără coroană', ''],
+    ['Consultație ortodontică', '']
   ],
 
   // Datele cabinetului, pentru subsol și paginile legale

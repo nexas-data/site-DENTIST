@@ -4,7 +4,7 @@ import { CaretDownIcon, EnvelopeIcon, FacebookLogoIcon, InstagramLogoIcon, ListI
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { useContent } from '../lib/content';
-import { btn } from './ui';
+import { btn, ContactLink, Text } from './ui';
 
 export function Logo({ href = "#acasa" }: { href?: string }) {
   const { BRAND } = useContent();
@@ -95,15 +95,15 @@ export default function Header() {
       <div className="bg-primary">
         <div className="container mx-auto flex items-center justify-between px-4 py-2 text-sm">
           <div className="flex items-center gap-6">
-            <a className="flex items-center gap-2 text-white transition-colors duration-fast hover:underline" href={CONTACT.phoneHref} aria-label={`Telefon ${CONTACT.phoneDisplay}`}>
-              <PhoneIcon size={16} weight="fill" aria-hidden /><span>{CONTACT.phoneDisplay}</span>
-            </a>
-            {CONTACT.email && <a className="flex items-center gap-2 text-white transition-colors duration-fast hover:underline" href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}>
-              <EnvelopeIcon size={16} weight="fill" aria-hidden /><span className="hidden md:inline">{CONTACT.email}</span>
-            </a>}
+            {CONTACT.phoneDisplay && <ContactLink className="flex items-center gap-2 text-white transition-colors duration-fast hover:underline" href={CONTACT.phoneHref} aria-label={`Telefon ${CONTACT.phoneDisplay}`}>
+              <PhoneIcon size={16} weight="fill" aria-hidden /><span><Text>{CONTACT.phoneDisplay}</Text></span>
+            </ContactLink>}
+            {CONTACT.email && <ContactLink className={`${CONTACT.emailHref ? 'flex' : 'hidden md:flex'} items-center gap-2 text-white transition-colors duration-fast hover:underline`} href={CONTACT.emailHref} aria-label={`Email ${CONTACT.email}`}>
+              <EnvelopeIcon size={16} weight="fill" aria-hidden /><span className="hidden md:inline"><Text>{CONTACT.email}</Text></span>
+            </ContactLink>}
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden text-white lg:inline">{CONTACT.weekdayHours}</span>
+            <span className="hidden text-white lg:inline"><Text>{CONTACT.weekdayHours}</Text></span>
             <div className="flex gap-3">
               {SOCIAL.facebook && <a className="text-white transition-colors duration-fast hover:underline" href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookLogoIcon size={20} weight="fill" aria-hidden /></a>}
               {SOCIAL.instagram && <a className="text-white transition-colors duration-fast hover:underline" href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramLogoIcon size={20} weight="fill" aria-hidden /></a>}

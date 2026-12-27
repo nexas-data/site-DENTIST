@@ -6,6 +6,9 @@
   // Doar pe site-ul model: ?firma=Nume arată site-ul cu numele unui posibil client.
   const cerut = S.model && new URLSearchParams(location.search).get('firma')?.trim().slice(0, 40)
   if (cerut) S.nume = cerut
+  // Datele lipsă: pe site-ul model apar ca [DE COMPLETAT], la client nu apar deloc.
+  const GOL = S.model ? '[DE COMPLETAT]' : ''
+  const marcaj = () => Object.assign(document.createElement('span'), { className: 'de-completat', textContent: GOL })
   const cifre = v => String(v || '').replace(/\D/g, '')
 
   const telHref = nr => 'tel:' + String(nr || '').replace(/[^\d+]/g, '')
@@ -38,7 +41,8 @@
   const LEGAL = [['Confidențialitate', 'confidentialitate.html'], ['Cookie-uri', 'cookie-uri.html'], ['Termeni', 'termeni.html']]
   const SAL = 'https://reclamatiisal.anpc.ro/', ANPC = 'https://anpc.ro/'
   const F = S.firma || {}
-  const identitate = [F.denumire, F.cui && 'CUI ' + F.cui, F.registru, F.sediu, F.autorizatii].filter(Boolean).join(' · ')
+  const identitate = [['Firma', F.denumire], ['Sediul social', F.sediu], ['CUI', F.cui], ['Nr. registrul comerțului', F.registru], ['Aviz CMSR și autorizație sanitară', F.autorizatii]]
+    .filter(([, v]) => v || GOL)
 
   function subsol(loc) {
     if (!loc || loc.dataset.gata) return
@@ -56,7 +60,17 @@
     leg('ANPC', ANPC, true)
     leg('Reclamații ANPC (SAL)', SAL, true)
     loc.append(nav)
-    if (identitate) loc.append(Object.assign(document.createElement('p'), { textContent: identitate }))
+    if (identitate.length) {
+      const dl = document.createElement('dl')
+      dl.className = 'date-firma'
+      for (const [t, v] of identitate) {
+        const rand = document.createElement('div'), dd = document.createElement('dd')
+        dd.append(v || marcaj())
+        rand.append(Object.assign(document.createElement('dt'), { textContent: t }), dd)
+        dl.append(rand)
+      }
+      loc.append(dl)
+    }
     if (S.model) {
       const p = document.createElement('p'), a = document.createElement('a')
       a.href = 'https://nexas.ro/'
@@ -65,7 +79,7 @@
       loc.append(p)
     }
   }
-  window.COMUN = { telHref, wa, pagina, telefonValid, emailValid, text, trimite, mesajReusit, mesajEsuat, subsol, identitate, SAL, ANPC, cerut: cerut || '' }
+  window.COMUN = { telHref, wa, pagina, telefonValid, emailValid, text, trimite, mesajReusit, mesajEsuat, subsol, marcaj: GOL ? marcaj : () => '', SAL, ANPC, cerut: cerut || '' }
   const porneste = () => document.querySelectorAll('[data-subsol]').forEach(subsol)
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', porneste) : porneste()
 })()
