@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { ARTICLES } from '../lib/articles';
 import { useContent } from '../lib/content';
 import { Logo } from './Header';
-import { ArrowButton } from './ui';
+import { ArrowButton, Img } from './ui';
 
 export default function Articol({ slug }: { slug: string }) {
   const { BRAND } = useContent();
@@ -24,7 +24,7 @@ export default function Articol({ slug }: { slug: string }) {
         <article className="container mx-auto max-w-3xl">
           <p className="font-body text-xs font-semibold uppercase text-primary-dark">{a.topic} · {a.read}</p>
           <h1 className="mt-3 font-heading text-4xl leading-tight text-foreground md:text-5xl md:leading-tight">{a.title}</h1>
-          <img className="mt-8 aspect-16/10 w-full rounded-2xl object-cover" src={a.image} alt={a.alt} />
+          <Img fetchPriority="high" sizes="(min-width: 768px) 736px, 100vw" className="mt-8 aspect-16/10 w-full rounded-2xl object-cover" src={a.image} alt={a.alt} />
           {a.body.map(([titlu, text]) => (
             <section key={titlu} className="mt-9">
               <h2 className="font-heading text-2xl text-foreground md:text-3xl">{titlu}</h2>

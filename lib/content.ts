@@ -1,7 +1,7 @@
 'use client';
 
 // Textele site-ului. Datele clientului (nume, contact, echipă, tarife) sunt în public/config.js.
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import initial from './site.json';
 
 export type Site = Omit<typeof initial, 'program'> & { program: string[] };
@@ -121,8 +121,12 @@ function build(s: Site) {
 
 // Pagina construită folosește datele de la build; în browser se aplică imediat config.js.
 const server = build(initial as Site);
+// Dacă datele nu s-au schimbat de la build, pagina nu se mai desenează a doua oară (comun.js adaugă numeConfig).
+const schimbat = () => window.SITE && JSON.stringify({ ...window.SITE, numeConfig: undefined }) !== JSON.stringify(initial);
 let client: typeof server | null = null;
-const subscribe = () => () => {};
 export function useContent() {
-  return useSyncExternalStore(subscribe, () => (client ??= window.SITE ? build(window.SITE) : server), () => server);
+  // întâi datele de la build, ca pagina să se potrivească cu HTML-ul, apoi cele din config.js
+  const [c, setC] = useState(server);
+  useEffect(() => setC((client ??= schimbat() ? build(window.SITE) : server)), []);
+  return c;
 }

@@ -1,6 +1,7 @@
 // Pregătește site-ul pentru găzduirea clientului: verifică datele și scrie folderul de-urcat.
 // Rulare: node pregateste.cjs https://www.firma.ro
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm')
+const csp = require('./scripts/csp.cjs')
 process.chdir(__dirname)
 const domeniu = String(process.argv[2] || '').replace(/\/+$/, '')
 if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(domeniu)) {
@@ -89,6 +90,7 @@ Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Strict-Transport-Security "max-age=31536000"
+Header always set Content-Security-Policy "${csp.antet}"
 Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 <FilesMatch "^config\\.js$">
 Header set Cache-Control "no-cache"

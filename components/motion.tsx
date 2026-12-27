@@ -1,154 +1,143 @@
 'use client';
-import { useMotionPreference } from './useMotionPreference';
 
-/* Animații la scroll pentru D DENT.
-   - Reveal / RevealGroup: apariție cu ridicare (fade + translate), în cascadă.
-   - SplitHeading: titlurile urcă cuvânt cu cuvânt dintr-o „mască” (stil Klaas).
-   - CurtainImage: o cortină albastră se retrage, iar imaginea face zoom-out 1.3 → 1 (stil Klaas).
+/* Animații la scroll pentru D DENT, fără librărie: aspectul este în app/globals.css, iar
+   componenta Animatii (o singură dată pe pagină) pune clasa „vazut” când elementul ajunge pe ecran.
+   - Reveal / RevealGroup: apariție cu ridicare, în cascadă.
+   - SplitHeading: titlurile urcă cuvânt cu cuvânt dintr-o „mască”. Cu onLoad pornesc fără JavaScript.
+   - CurtainImage: o cortină albastră se retrage, iar imaginea face zoom-out 1.3 → 1.
    - ScrollHighlight: textul misiunii se „aprinde” cuvânt cu cuvânt pe măsură ce derulezi.
-   - ExpandOnScroll: banda video pornește îngustă și se lărgește până la toată lățimea, cu parallax.
-   - ParallaxColumn: coloanele de testimoniale se mișcă în sensuri opuse la scroll.
-   Toate respectă „prefers-reduced-motion”. */
+   - ExpandOnScroll: banda pornește îngustă și se lărgește până la toată lățimea, cu parallax.
+   Toate respectă „prefers-reduced-motion”, iar fără JavaScript conținutul rămâne vizibil. */
+import { Children, createElement, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Img } from './ui';
 
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { Children, createElement, useEffect, useRef, useState, type ReactNode } from 'react';
+const cssVars = (v: Record<string, string | number>) => v as CSSProperties;
+const faraMiscare = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const EASE = [0.16, 1, 0.3, 1] as const;          // ieșire lină
-const CURTAIN = [0.77, 0, 0.175, 1] as const;     // accelerare-decelerare (cortină)
-const VIEW = { once: true, amount: 0.25 } as const;
-
-/* ---------- Reveal ---------- */
-export function Reveal({ children, delay = 0, y = 32, className = '', as = 'div' }: {
-  children: ReactNode; delay?: number; y?: number; className?: string; as?: 'div' | 'li' | 'p' | 'figure' | 'article';
-}) {
-  const reduce = useMotionPreference();
-  const M = motion[as];
-  if (reduce) return createElement(as, { className }, children);
-  return (
-    <M className={className} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={VIEW} transition={{ duration: 0.9, ease: EASE, delay }}>
-      {children}
-    </M>
-  );
+/** Așază pe rând secțiunile amânate din CSS, ca prima afișare să fie rapidă. La un link din pagină le așază pe toate odată. */
+function aseaza() {
+  const rest = [...document.querySelectorAll<HTMLElement>('.tarziu, .intrare > * + *')];
+  let ceas = 0;
+  const una = () => { rest.shift()?.classList.add('asezat'); if (rest.length) ceas = window.setTimeout(una, 100); };
+  const toate = () => { clearTimeout(ceas); rest.splice(0).forEach((e) => e.classList.add('asezat')); };
+  document.addEventListener('click', toate, { once: true, capture: true });
+  if (location.hash.length > 1) {
+    toate();
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
+  } else ceas = window.setTimeout(una, 100);
+  return () => { clearTimeout(ceas); document.removeEventListener('click', toate, { capture: true }); };
 }
 
-/** Copiii apar unul după altul (stagger). Fiecare copil direct e învelit într-un element animat. */
+/** Urmărește toate elementele cu data-anim. Valoarea este cât din element trebuie să fie pe ecran (0–1). */
+export function Animatii() {
+  useEffect(() => {
+    const io = new IntersectionObserver((intrari) => {
+      for (const { target, isIntersecting, intersectionRatio } of intrari) {
+        if (!isIntersecting || intersectionRatio < Number((target as HTMLElement).dataset.anim)) continue;
+        target.classList.add('vazut');
+        io.unobserve(target);
+      }
+    }, { threshold: [0.15, 0.25, 0.3, 0.5] });
+    document.querySelectorAll('[data-anim]').forEach((e) => io.observe(e));
+    const opreste = aseaza();
+    return () => { io.disconnect(); opreste(); };
+  }, []);
+  return null;
+}
+
+/** Cheamă pas(dreptunghi, înălțimea ecranului) la derulare, doar cât timp elementul este aproape de ecran. */
+function useScrollStep(pas: (el: HTMLElement, r: DOMRect, vh: number) => void) {
+  const ref = useRef<HTMLDivElement & HTMLHeadingElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || faraMiscare()) return;
+    let cadru = 0;
+    const ruleaza = () => { cadru = 0; pas(el, el.getBoundingClientRect(), window.innerHeight); };
+    const cere = () => { cadru ||= requestAnimationFrame(ruleaza); };
+    const io = new IntersectionObserver(([i]) => {
+      const f = i.isIntersecting ? 'addEventListener' : 'removeEventListener';
+      window[f]('scroll', cere, { passive: true });
+      window[f]('resize', cere);
+      if (i.isIntersecting) cere();
+    }, { rootMargin: '20% 0px' });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(cadru);
+      window.removeEventListener('scroll', cere);
+      window.removeEventListener('resize', cere);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return ref;
+}
+const intre01 = (n: number) => Math.min(1, Math.max(0, n));
+
+/* ---------- Reveal ---------- */
+export function Reveal({ children, delay = 0, y = 32, className = '' }: { children: ReactNode; delay?: number; y?: number; className?: string }) {
+  return <div className={`apare ${className}`} data-anim="0.25" style={cssVars({ '--y': `${y}px`, '--d': `${delay}s` })}>{children}</div>;
+}
+
+/** Copiii apar unul după altul. Fiecare copil direct e învelit într-un element animat. */
 export function RevealGroup({ children, className = '', itemClassName = '', stagger = 0.1, y = 40, as = 'div', itemAs = 'div' }: {
   children: ReactNode; className?: string; itemClassName?: string; stagger?: number; y?: number; as?: 'div' | 'ul'; itemAs?: 'div' | 'li';
 }) {
-  const reduce = useMotionPreference();
-  const items = Children.toArray(children);
-  if (reduce) return createElement(as, { className }, items.map((c, i) => createElement(itemAs, { key: i, className: itemClassName }, c)));
-  const G = motion[as], I = motion[itemAs];
-  return (
-    <G className={className} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} variants={{ show: { transition: { staggerChildren: stagger } } }}>
-      {items.map((c, i) => (
-        <I key={i} className={itemClassName} variants={{ hidden: { opacity: 0, y }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } } }}>
-          {c}
-        </I>
-      ))}
-    </G>
-  );
+  return createElement(as, { className: `grup ${className}`, 'data-anim': 0.15, style: cssVars({ '--y': `${y}px` }) },
+    Children.toArray(children).map((c, i) => createElement(itemAs, { key: i, className: itemClassName, style: cssVars({ '--d': `${(i * stagger).toFixed(2)}s` }) }, c)));
 }
 
 /* ---------- Titluri cu mască ---------- */
-export function SplitHeading({ text, className = '', as = 'h2', onLoad = false, delay = 0 }: {
-  text: string; className?: string; as?: 'h1' | 'h2'; onLoad?: boolean; delay?: number;
-}) {
-  const reduce = useMotionPreference();
-  if (reduce) return createElement(as, { className }, text);
+export function SplitHeading({ text, className = '', as = 'h2', onLoad = false }: { text: string; className?: string; as?: 'h1' | 'h2'; onLoad?: boolean }) {
   const words = text.split(' ');
-  const M = motion[as];
-  const trigger = onLoad ? { animate: 'show' } : { whileInView: 'show', viewport: { once: true, amount: 0.5 } };
-  return (
-    <M className={className} aria-label={text} initial="hidden" {...trigger} variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: delay } } }}>
-      {words.map((w, i) => (
-        // pb/-mb lasă loc pentru diacriticele de jos (ș, ț) și literele cu „coadă”
-        <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
-          <motion.span className="inline-block" variants={{ hidden: { y: '110%' }, show: { y: '0%', transition: { duration: 1, ease: EASE } } }}>
-            {w}
-          </motion.span>
-          {i < words.length - 1 && '\u00A0'}
-        </span>
-      ))}
-    </M>
-  );
+  return createElement(as, { className: `titlu ${onLoad ? 'la-incarcare' : ''} ${className}`, 'aria-label': text, 'data-anim': onLoad ? undefined : 0.5 },
+    words.map((w, i) => (
+      // pb/-mb lasă loc pentru diacriticele de jos (ș, ț) și literele cu „coadă”
+      <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
+        <span className="cuvant" style={cssVars({ '--d': `${(i * 0.06).toFixed(2)}s` })}>{w}</span>
+        {i < words.length - 1 && '\u00A0'}
+      </span>
+    )));
 }
 
 /* ---------- Cortină + zoom pe imagini ---------- */
-export function CurtainImage({ src, alt, className = '', imgClassName = '', delay = 0, from = 'left' }: {
-  src: string; alt: string; className?: string; imgClassName?: string; delay?: number; from?: 'left' | 'bottom';
+export function CurtainImage({ src, alt, sizes, className = '', imgClassName = '', delay = 0, from = 'left' }: {
+  src: string; alt: string; sizes?: string; className?: string; imgClassName?: string; delay?: number; from?: 'left' | 'bottom';
 }) {
-  const reduce = useMotionPreference();
-  const img = <img className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`} src={src} alt={alt} loading="lazy" />;
-  if (reduce) return <div className={`relative overflow-hidden ${className}`}>{img}</div>;
-  const hidden = from === 'left' ? { x: '0%' } : { y: '0%' };
-  const shown = from === 'left' ? { x: '101%' } : { y: '-101%' };
   return (
-    <motion.div className={`relative overflow-hidden ${className}`} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-      <motion.div className="absolute inset-0" variants={{ hidden: { scale: 1.3 }, show: { scale: 1, transition: { duration: 1.6, ease: EASE, delay: delay + 0.15 } } }}>
-        {img}
-      </motion.div>
-      <motion.div aria-hidden className="absolute inset-0 z-[1] bg-primary" variants={{ hidden, show: { ...shown, transition: { duration: 1.1, ease: CURTAIN, delay } } }} />
-    </motion.div>
+    <div className={`cortina ${from === 'bottom' ? 'de-jos' : ''} relative overflow-hidden ${className}`} data-anim="0.3" style={cssVars({ '--d': `${delay}s` })}>
+      <div className="absolute inset-0">
+        <Img className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`} src={src} alt={alt} sizes={sizes} loading="lazy" />
+      </div>
+    </div>
   );
 }
 
 /* ---------- Text care se „aprinde” la scroll ---------- */
-function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.15, 1]);
-  return <motion.span style={{ opacity }}>{children}</motion.span>;
-}
-
 export function ScrollHighlight({ text, className = '' }: { text: string; className?: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const reduce = useMotionPreference();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] });
-  if (reduce) return <h2 className={className}>{text}</h2>;
   const words = text.split(' ');
+  const ref = useScrollStep((el, r, vh) => {
+    // 0 când partea de sus trece de 85% din ecran, 1 când partea de jos ajunge la 45%
+    const p = intre01((0.85 * vh - r.top) / (0.4 * vh + r.height)) * el.children.length;
+    for (let i = 0; i < el.children.length; i++) (el.children[i] as HTMLElement).style.opacity = String(0.15 + 0.85 * intre01(p - i));
+  });
   return (
-    <h2 ref={ref} className={className} aria-label={text}>
-      {words.map((w, i) => (
-        <span key={i} aria-hidden>
-          <Word progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>{w}</Word>
-          {i < words.length - 1 && ' '}
-        </span>
-      ))}
+    <h2 ref={ref} className={`aprinde ${className}`} aria-label={text}>
+      {words.map((w, i) => <span key={i} aria-hidden>{w}{i < words.length - 1 && ' '}</span>)}
     </h2>
   );
 }
 
 /* ---------- Bandă care se lărgește la scroll ---------- */
 export function ExpandOnScroll({ children, background, className = '' }: { children: ReactNode; background: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useMotionPreference();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.2'] });
-  const inset = useTransform(scrollYProgress, [0, 1], [12, 0]);
-  const radius = useTransform(scrollYProgress, [0, 1], [48, 16]);
-  const clipPath = useTransform([inset, radius], ([i, r]) => `inset(0 ${i}% round ${r}px)`);
-  const { scrollYProgress: pass } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(pass, [0, 1], ['-8%', '8%']);
-  if (reduce) return <div className={`relative overflow-hidden rounded-2xl ${className}`}>{background}{children}</div>;
+  const ref = useScrollStep((el, r, vh) => {
+    const p = intre01((vh - r.top) / (0.8 * vh));
+    el.style.clipPath = `inset(0 ${12 * (1 - p)}% round ${48 - 32 * p}px)`;
+    const trecut = intre01((vh - r.top) / (vh + r.height));
+    (el.firstElementChild as HTMLElement).style.transform = `translateY(${-8 + 16 * trecut}%)`;
+  });
   return (
-    <motion.div ref={ref} className={`relative overflow-hidden ${className}`} style={{ clipPath }}>
-      <motion.div className="absolute inset-x-0 -inset-y-[10%]" style={{ y }}>{background}</motion.div>
+    <div ref={ref} className={`relative overflow-hidden rounded-2xl ${className}`}>
+      <div className="absolute inset-x-0 -inset-y-[10%]">{background}</div>
       {children}
-    </motion.div>
+    </div>
   );
-}
-
-/* ---------- Coloane cu parallax opus ---------- */
-export function ParallaxColumn({ children, className = '', distance = 60 }: { children: ReactNode; className?: string; distance?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useMotionPreference();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
-  // doar pe ecrane late: pe mobil coloanele sunt una sub alta și s-ar suprapune
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const f = () => setWide(mq.matches); f();
-    mq.addEventListener('change', f); return () => mq.removeEventListener('change', f);
-  }, []);
-  // același element mereu (useScroll îl urmărește de la montare); doar deplasarea se activează
-  return <motion.div ref={ref} className={className} style={{ y: reduce || !wide ? 0 : y }}>{children}</motion.div>;
 }
